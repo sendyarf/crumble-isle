@@ -186,6 +186,10 @@ export class IslandRenderer {
     this.initializeCrackUv();
     this.debrisState = [];
     this.debrisNext = 0;
+    this.gemMarks = new THREE.Group();
+    this.scene.add(this.gemMarks);
+    this.gemSpriteTexture = new THREE.CanvasTexture(buildDustCanvas());
+    this.gemSpriteTexture.colorSpace = THREE.SRGBColorSpace;
     this.tool = this.buildTool();
     this.toolSwing = 0;
     this.toolBob = 0;
@@ -216,6 +220,44 @@ export class IslandRenderer {
     this.camera.add(group);
     this.scene.add(this.camera);
     return group;
+  }
+
+  /**
+   * Mark every emberglass still in the stone with a soft teal glow, so a miner with a pick in hand
+   * can feel one through a few blocks and dig toward it instead of guessing.
+   */
+  setGemMarks(gems) {
+    for (const child of this.gemMarks.children.slice()) {
+      this.gemMarks.remove(child);
+      child.material.dispose();
+    }
+    for (const gem of gems) {
+      const material = new THREE.SpriteMaterial({
+        map: this.gemSpriteTexture,
+        color: new THREE.Color('#4fe6d8').convertSRGBToLinear(),
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0,
+        fog: false,
+      });
+      const sprite = new THREE.Sprite(material);
+      sprite.position.set(gem.x + 0.5, gem.y + 0.5, gem.z + 0.5);
+      sprite.scale.setScalar(1.6);
+      sprite.visible = false;
+      this.gemMarks.add(sprite);
+    }
+  }
+
+  /** Show the glows only near the player, brighter the closer the stone is. */
+  updateGemMarks(position) {
+    for (const sprite of this.gemMarks.children) {
+      const distance = sprite.position.distanceTo(position);
+      const near = distance < 16;
+      sprite.visible = near;
+      if (near) sprite.material.opacity = Math.min(0.75, (1 - distance / 16) * 1.1);
+    }
   }
 
   /** The pick is only drawn from the player's own eyes, not for the wide scenes. */
@@ -443,6 +485,7 @@ export class IslandRenderer {
   render(dt, cameraRig) {
     const cam = this.camera;
     this.updateHoldVisibility(cam.position);
+    this.updateGemMarks(cam.position);
     if (this.toolSwing > 0) {
       this.toolSwing = Math.max(0, this.toolSwing - dt);
       const t = 1 - this.toolSwing / 0.32;

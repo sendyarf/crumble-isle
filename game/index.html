@@ -134,6 +134,14 @@
     opacity: 0; transition: opacity .2s, transform .2s;
   }
   .message.visible { opacity: 1; transform: translate(-50%, 0); }
+  .signal {
+    position: absolute; left: 18px; bottom: 40px;
+    font: 600 10px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(87,235,203,.65);
+    text-shadow: 0 1px 3px rgba(0,0,0,.8);
+  }
+  .signal.close { color: var(--mint); }
   .mute-tag {
     position: absolute; left: 18px; bottom: 18px;
     font: 600 11px/1 ui-monospace, Consolas, monospace;

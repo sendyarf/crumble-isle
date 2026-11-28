@@ -63,6 +63,7 @@ export class IslandGame {
     this.renderer.debrisState = [];
     this.renderer.debrisNext = 0;
     this.renderer.syncChunks(true);
+    this.renderer.setGemMarks(this.world.gems);
     this.inventory = { ...RULES.startBlocks };
     this.gems = 0;
     this.lives = RULES.lives;
@@ -108,7 +109,33 @@ export class IslandGame {
       selected: this.selected,
       muted: this.sound.muted,
       progress: this.collapse.progress(),
+      signal: this.nearestGem(),
     };
+  }
+
+  /**
+   * The closest emberglass still in the stone: how far it is, and which way to look for it relative
+   * to where the player faces (0 ahead, 2 to the left, 4 behind, 6 to the right).
+   */
+  nearestGem() {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const gem of this.world.gems) {
+      const dx = gem.x + 0.5 - this.player.pos.x;
+      const dy = gem.y + 0.5 - (this.player.pos.y + 1.62);
+      const dz = gem.z + 0.5 - this.player.pos.z;
+      const d = Math.hypot(dx, dy, dz);
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = { dx, dz };
+      }
+    }
+    if (!best) return null;
+    // The yaw that faces the gem, relative to the player's own yaw; turning left raises yaw.
+    let rel = Math.atan2(-best.dx, -best.dz) - this.player.yaw;
+    while (rel > Math.PI) rel -= Math.PI * 2;
+    while (rel < -Math.PI) rel += Math.PI * 2;
+    return { distance: bestDistance, sector: ((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8 };
   }
 
   cameraRig() {
@@ -210,6 +237,7 @@ export class IslandGame {
     this.sound.breakBlock(id === 2 || id === 6);
     if (id === GEM) {
       this.gems += 1;
+      this.renderer.setGemMarks(this.world.gems);
       this.sound.gem();
       this.hud.toast(`Emberglass ${this.gems} of ${RULES.gemGoal}`);
       if (this.gems >= RULES.gemGoal) this.endRun(true, 'gems');

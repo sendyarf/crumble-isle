@@ -89,6 +89,9 @@ export class Hud {
     this.selectedName = el('div', 'selected-name', 'soil');
     hud.appendChild(this.selectedName);
 
+    this.signal = el('div', 'signal', '');
+    hud.appendChild(this.signal);
+
     this.message = el('div', 'message', '');
     hud.appendChild(this.message);
 
@@ -214,7 +217,7 @@ export class Hud {
   }
 
   /** Redraw the counters and the bars for the current run state. */
-  update({ lives, gems, elapsed, integrity, inventory, selected, muted, progress }) {
+  update({ lives, gems, elapsed, integrity, inventory, selected, muted, progress, signal }) {
     while (this.livesRow.children.length < RULES.lives) {
       this.livesRow.appendChild(el('span', 'life'));
     }
@@ -236,6 +239,14 @@ export class Hud {
       slot.classList.toggle('empty', (inventory[id] || 0) <= 0);
     });
     this.selectedName.textContent = BLOCKS[HOTBAR[selected]].name;
+    if (!signal) {
+      this.signal.textContent = 'no emberglass left in the stone';
+      this.signal.classList.remove('close');
+    } else {
+      const arrows = ['\u2191', '\u2196', '\u2190', '\u2199', '\u2193', '\u2198', '\u2192', '\u2197'];
+      this.signal.textContent = `emberglass ${arrows[signal.sector]} ${Math.round(signal.distance)} m`;
+      this.signal.classList.toggle('close', signal.distance < 5);
+    }
     this.mute.textContent = muted ? 'M  sound off' : 'M  sound on';
     this.mute.classList.toggle('off', muted);
   }
