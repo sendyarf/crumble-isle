@@ -26,7 +26,11 @@ export class Input {
     window.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
-      if (!this.locked) {
+      if (this.locked) {
+        this.lookX = 0;
+        this.lookY = 0;
+        if (this.hooks.onLock) this.hooks.onLock();
+      } else {
         this.mine = false;
         this.releaseAll();
         if (this.hooks.onUnlock) this.hooks.onUnlock();

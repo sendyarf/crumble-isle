@@ -27,6 +27,7 @@ export class IslandGame {
     this.hud = new Hud(uiRoot, { onStart: () => this.start(), onRestart: () => this.start() });
     this.input = new Input(canvas, {
       onKey: (code) => this.onKey(code),
+      onLock: () => this.onLock(),
       onUnlock: () => this.onUnlock(),
     });
     this.inventory = {};
@@ -96,6 +97,14 @@ export class IslandGame {
     if (this.state === STATE.PLAY) {
       this.paused = true;
       this.hud.setPaused(true);
+    }
+  }
+
+  /** The mouse is captured again: the run carries on from where it stopped. */
+  onLock() {
+    if (this.state === STATE.PLAY && this.paused) {
+      this.paused = false;
+      this.hud.setPaused(false);
     }
   }
 
