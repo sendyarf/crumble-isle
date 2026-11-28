@@ -40,7 +40,9 @@ export const RULES = {
   // Placing an anchor also stiffens the whole rim for a moment.
   anchorCalm: 6,
   reach: 5.5,
-  startBlocks: { [DIRT]: 10, [STONE]: 6 },
+  // One keystone is in the pack from the start, so the answer to the collapse is in hand from the
+  // first minute; the rest are buried in the stone.
+  startBlocks: { [DIRT]: 10, [STONE]: 6, [ANCHOR]: 1 },
 };
 
 /** The player's body, in blocks and seconds. Position is the centre of the feet. */

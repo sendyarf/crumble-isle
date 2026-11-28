@@ -5,7 +5,7 @@
   try {
     g.start(false);
     g.input.enabled = true;
-    out.push({ start: g.state, solid: g.world.solidCount, rim: g.world.rimBlocks().length, gemMarks: g.renderer.gemMarks.children.length, signal: Number(g.nearestGemDistance().toFixed(1)) });
+    out.push({ start: g.state, solid: g.world.solidCount, rim: g.world.rimBlocks().length, gemMarks: g.renderer.gemMarks.children.length, signal: Number(g.nearestGem().distance.toFixed(1)) });
     // Dig straight down for five seconds with the pick held.
     g.player.pitch = -1.45;
     g.input.mine = true;

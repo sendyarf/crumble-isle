@@ -57,7 +57,7 @@ export class Collapse {
 
     // Keystones reach out and rebuild: one new block per anchor every second or so.
     this.growTimer += dt;
-    if (this.growTimer > 0.9) {
+    if (this.growTimer > 0.6) {
       this.growTimer = 0;
       for (const anchor of this.world.anchors) this.growNear(anchor);
     }
@@ -125,20 +125,25 @@ export class Collapse {
     }
   }
 
-  /** Grow one stone block on the outer edge of an anchor's reach, extending the island. */
+  /**
+   * Push the edge back: grow one stone block just outside a keystone's hold, on the rim, so the
+   * ground the keystone protects creeps outward instead of only standing still.
+   */
   growNear(anchor) {
     const R = RULES.anchorRadius;
-    for (let tries = 0; tries < 10; tries += 1) {
+    for (let tries = 0; tries < 20; tries += 1) {
       const angle = this.rng.next() * Math.PI * 2;
-      const dist = R * (0.65 + this.rng.next() * 0.32);
+      const dist = R + 0.4 + this.rng.next() * 2.4;
       const x = Math.round(anchor.x + Math.cos(angle) * dist);
       const z = Math.round(anchor.z + Math.sin(angle) * dist);
       const y = anchor.y + Math.round((this.rng.next() - 0.5) * 5);
       if (!this.world.inBounds(x, y, z)) continue;
       if (this.world.get(x, y, z) !== AIR) continue;
       if (this.world.heldByAnchor(x, y, z)) continue;
-      const touches = this.world.solid(x + 1, y, z) || this.world.solid(x - 1, y, z) || this.world.solid(x, y, z + 1) || this.world.solid(x, y, z - 1);
-      if (!touches) continue;
+      // Grow on the ground, not in the air: the new stone sits on a ledge the island already has.
+      const footing = this.world.solid(x, y - 1, z);
+      const beside = this.world.solid(x + 1, y - 1, z) || this.world.solid(x - 1, y - 1, z) || this.world.solid(x, y - 1, z + 1) || this.world.solid(x, y - 1, z - 1);
+      if (!footing && !beside) continue;
       this.world.set(x, y, z, STONE);
       return { x, y, z };
     }
