@@ -1,0 +1,6 @@
+[
+  { "name": "1-island-above-the-void.jpg", "query": "?shot=play&seed=7" },
+  { "name": "2-title-screen.jpg", "query": "?shot=start&seed=7" },
+  { "name": "3-pick-at-the-edge.jpg", "query": "?shot=mine&seed=7" },
+  { "name": "4-swallowed-by-the-void.jpg", "query": "?shot=end&seed=7" }
+]
